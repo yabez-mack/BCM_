@@ -1,4 +1,4 @@
-import { Component, ElementRef, OnInit, ViewChild } from '@angular/core';
+import { Component, ElementRef, OnDestroy, OnInit, ViewChild } from '@angular/core';
 import { AuthService } from 'src/app/auth.service';
 import { CookieService } from 'ngx-cookie-service';
 import { Calendar } from '@fullcalendar/core';
@@ -10,41 +10,43 @@ import { DatePipe } from '@angular/common';
   templateUrl: './calendar.component.html',
   styleUrls: ['./calendar.component.css'],
 })
-export class CalendarComponent implements OnInit {
+export class CalendarComponent implements OnInit, OnDestroy {
   @ViewChild('calendar', { static: true }) calendar!: ElementRef<any>;
 
   calendarOptions: any;
   program_data: any[] = [];
+  private calendarInstance?: Calendar;
 
   constructor(
     private _auth: AuthService,
     private service: CookieService,
     private datepipe: DatePipe
   ) {}
-base_url:any='https://api.bcmmovement.in'
+  base_url: any = 'https://api.bcmmovement.in';
+
   ngOnInit(): void {
-    var calendarEl = this.calendar.nativeElement;
+    const calendarEl = this.calendar.nativeElement;
+    const baseUrl = this.base_url;
 
-    let body = {};
-
-    this._auth.get_events(body).subscribe((res: any) => {
+    this._auth.get_events({}).subscribe((res: any) => {
       if (res.status === 'success') {
-        this.program_data = res.data;
-        let value: any[] = [];
+        this.program_data = res.data || [];
+        const value: any[] = [];
 
         this.program_data.forEach((item: any) => {
+          const endDate = item.event_end_date
+            ? this.datepipe.transform(item.event_end_date, 'yyyy-MM-dd')
+            : null;
           value.push({
-            title: item.event_name,
+            title: item.event_name || '',
             start: this.datepipe.transform(item.event_start_date, 'yyyy-MM-dd'),
-            end:
-              this.datepipe.transform(item.event_end_date, 'yyyy-MM-dd') +
-              'T23:59:59',
-            description: item.detail,
-            image_url: item.image,
+            end: endDate ? `${endDate}T23:59:59` : undefined,
+            description: item.detail || '',
+            image_url: item.image || '',
           });
         });
 
-        var calendar = new Calendar(calendarEl, {
+        this.calendarInstance = new Calendar(calendarEl, {
           plugins: [dayGridPlugin],
           initialView: 'dayGridMonth',
           headerToolbar: {
@@ -58,21 +60,36 @@ base_url:any='https://api.bcmmovement.in'
             meridiem: false,
             hour12: false,
           },
-          events: value, 
+          events: value,
 
           eventContent: function (arg) {
-            let eventContent = document.createElement('div');
+            const eventContent = document.createElement('div');
 
-            let eventTitle = document.createElement('div');
-            eventTitle.innerHTML = `<strong>${arg.event.title}</strong>`;
+            const eventTitle = document.createElement('div');
+            const strong = document.createElement('strong');
+            strong.textContent = arg.event.title;
+            eventTitle.appendChild(strong);
             eventContent.appendChild(eventTitle);
-            console.log(arg)
-            let eventDetails = document.createElement('div');
+
+            const eventDetails = document.createElement('div');
             eventDetails.classList.add('calendar-event-details');
-            eventDetails.innerHTML = `
-              <div>${arg.event.extendedProps.description}</div>
-              <img src="${'https://api.bcmmovement.in'+arg.event.extendedProps.image_url}" class="event-image" />
-            `;
+
+            const desc = arg.event.extendedProps['description'];
+            if (desc) {
+              const descEl = document.createElement('div');
+              descEl.textContent = desc;
+              eventDetails.appendChild(descEl);
+            }
+
+            const imgPath = arg.event.extendedProps['image_url'];
+            if (imgPath) {
+              const img = document.createElement('img');
+              img.src = baseUrl + imgPath;
+              img.alt = arg.event.title;
+              img.classList.add('calendar-event-image');
+              eventDetails.appendChild(img);
+            }
+
             eventContent.appendChild(eventDetails);
 
             eventContent.addEventListener('mouseenter', function () {
@@ -86,8 +103,12 @@ base_url:any='https://api.bcmmovement.in'
           },
         });
 
-        calendar.render();
+        this.calendarInstance.render();
       }
     });
+  }
+
+  ngOnDestroy(): void {
+    this.calendarInstance?.destroy();
   }
 }

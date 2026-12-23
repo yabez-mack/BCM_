@@ -79,6 +79,6 @@
 }
 
 /* ===== SCROLLBAR ===== */
-::-webkit-scrollbar {
+.gallery-wrapper::-webkit-scrollbar {
   display: none;
 }

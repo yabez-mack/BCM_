@@ -1,4 +1,4 @@
-import { Component, OnDestroy, OnInit } from '@angular/core';
+import { Component, HostListener, OnDestroy, OnInit } from '@angular/core';
 import { AuthService } from 'src/app/auth.service';
 
 @Component({
@@ -21,21 +21,38 @@ export class CasrolComponent implements OnInit, OnDestroy {
   prevTranslate = 0;
   isDragging = false;
 
-  // Auto scroll
+  // Auto scroll & timers
   autoScrollInterval: any = null;
+  private transitionTimeout: any = null;
+  private reloadTimeout: any = null;
+  private destroyed = false;
   isHovered = false;
 
   base_url: any = 'https://api.bcmmovement.in';
 
+  @HostListener('window:resize')
+  onResize() {
+    if (this.images.length > 0) {
+      this.setPositionByIndex();
+    }
+  }
+
   ngOnInit(): void {
-    let val = sessionStorage.getItem('casrol');
+    const val = sessionStorage.getItem('casrol');
 
     if (!val) {
       this.loadImages();
     } else {
-      this.images = JSON.parse(val);
-      this.prepareLoop();
-      setTimeout(() => this.loadImages(), 2000);
+      try {
+        const parsed = JSON.parse(val);
+        this.images = Array.isArray(parsed) ? parsed : [];
+        this.prepareLoop();
+      } catch {
+        this.images = [];
+      }
+      this.reloadTimeout = setTimeout(() => {
+        if (!this.destroyed) this.loadImages();
+      }, 2000);
     }
 
     this.startAutoScroll();
@@ -45,8 +62,9 @@ export class CasrolComponent implements OnInit, OnDestroy {
 
   loadImages() {
     this._auth.dashboard_images({}).subscribe((res: any) => {
+      if (this.destroyed) return;
       if (res.status === 'success') {
-        this.images = res.data.filter((a: any) => a.status == 1 && a.type == 1);
+        this.images = (res.data || []).filter((a: any) => a.status == 1 && a.type == 1);
         sessionStorage.setItem('casrol', JSON.stringify(this.images));
         this.prepareLoop();
       }
@@ -55,21 +73,27 @@ export class CasrolComponent implements OnInit, OnDestroy {
 
   prepareLoop() {
     if (this.images.length > 0) {
+      this.currentIndex = 1;
       this.loopImages = [
         this.images[this.images.length - 1],
         ...this.images,
         this.images[0]
       ];
 
-      setTimeout(() => this.setPositionByIndex(), 0);
+      setTimeout(() => {
+        if (!this.destroyed) this.setPositionByIndex();
+      }, 0);
+    } else {
+      this.loopImages = [];
     }
   }
 
   // ---------------- DRAG ----------------
 
   onDragStart(event: any) {
+    if (this.images.length === 0) return;
     this.isDragging = true;
-    this.clearAutoScroll(); // 🔥 stop auto scroll
+    this.clearAutoScroll();
 
     this.startX = this.getPositionX(event);
     document.querySelector('.carousel-wrapper1')?.classList.add('no-transition');
@@ -96,80 +120,84 @@ export class CasrolComponent implements OnInit, OnDestroy {
     if (movedBy > 100) this.currentIndex--;
 
     this.setPositionByIndex();
-
-    // 🔥 restart auto scroll safely
-    setTimeout(() => {
-      if (!this.isHovered) this.startAutoScroll();
-    }, 800);
   }
 
-  getPositionX(event: any) {
-    return event.type.includes('mouse')
-      ? event.pageX
-      : event.touches[0].clientX;
+  getPositionX(event: any): number {
+    if (event.type.includes('mouse')) {
+      return event.pageX;
+    }
+    return event.touches?.[0]?.clientX ?? event.changedTouches?.[0]?.clientX ?? 0;
   }
 
   // ---------------- POSITION ----------------
 
   setPositionByIndex() {
-  const wrapper = document.querySelector('.carousel-wrapper1') as HTMLElement;
-  const width = document.querySelector('.carousel-container1')?.clientWidth || 1;
+    if (this.images.length === 0 || this.destroyed) return;
 
-  // move normally
-  this.currentTranslate = this.currentIndex * -width;
-  this.prevTranslate = this.currentTranslate;
+    const wrapper = document.querySelector('.carousel-wrapper1') as HTMLElement | null;
+    const container = document.querySelector('.carousel-container1') as HTMLElement | null;
+    if (!wrapper || !container) return;
 
-  // 🔥 pause auto scroll during animation
-  this.clearAutoScroll();
-
-  // ✅ HANDLE LOOP (AFTER animation completes)
-  setTimeout(() => {
-
-    // LAST → FIRST FIX
-    if (this.currentIndex === this.images.length + 1) {
-      wrapper.classList.add('no-transition'); // ❌ disable animation
-
-      this.currentIndex = 1;
-      this.currentTranslate = this.currentIndex * -width;
-      this.prevTranslate = this.currentTranslate;
-
-      // force DOM update
-      wrapper.style.transform = `translateX(${this.currentTranslate}px)`;
-
-      setTimeout(() => {
-        wrapper.classList.remove('no-transition'); // ✅ enable again
-      }, 50);
+    // Clamp index so rapid clicks never slide off the track
+    if (this.currentIndex < 0) this.currentIndex = 0;
+    if (this.currentIndex > this.images.length + 1) {
+      this.currentIndex = this.images.length + 1;
     }
 
-    // FIRST → LAST FIX
-    if (this.currentIndex === 0) {
-      wrapper.classList.add('no-transition');
+    const width = container.clientWidth || 1;
+    this.currentTranslate = this.currentIndex * -width;
+    this.prevTranslate = this.currentTranslate;
 
-      this.currentIndex = this.images.length;
-      this.currentTranslate = this.currentIndex * -width;
-      this.prevTranslate = this.currentTranslate;
-
-      wrapper.style.transform = `translateX(${this.currentTranslate}px)`;
-
-      setTimeout(() => {
-        wrapper.classList.remove('no-transition');
-      }, 50);
+    this.clearAutoScroll();
+    if (this.transitionTimeout) {
+      clearTimeout(this.transitionTimeout);
     }
 
-    // restart auto scroll
-    if (!this.isHovered && !this.isDragging) {
-      this.startAutoScroll();
-    }
+    this.transitionTimeout = setTimeout(() => {
+      if (this.destroyed) return;
+      const w = document.querySelector('.carousel-wrapper1') as HTMLElement | null;
+      const c = document.querySelector('.carousel-container1') as HTMLElement | null;
+      if (!w || !c) return;
+      const curWidth = c.clientWidth || 1;
 
-  }, 400); // match CSS transition time
-}
+      if (this.currentIndex === this.images.length + 1) {
+        w.classList.add('no-transition');
+        this.currentIndex = 1;
+        this.currentTranslate = this.currentIndex * -curWidth;
+        this.prevTranslate = this.currentTranslate;
+        w.style.transform = `translateX(${this.currentTranslate}px)`;
+
+        setTimeout(() => {
+          w.classList.remove('no-transition');
+        }, 50);
+      }
+
+      if (this.currentIndex === 0) {
+        w.classList.add('no-transition');
+        this.currentIndex = this.images.length;
+        this.currentTranslate = this.currentIndex * -curWidth;
+        this.prevTranslate = this.currentTranslate;
+        w.style.transform = `translateX(${this.currentTranslate}px)`;
+
+        setTimeout(() => {
+          w.classList.remove('no-transition');
+        }, 50);
+      }
+
+      if (!this.isHovered && !this.isDragging && !this.destroyed) {
+        this.startAutoScroll();
+      }
+    }, 450);
+  }
+
   // ---------------- AUTO SCROLL ----------------
 
   startAutoScroll() {
-    this.clearAutoScroll(); // 🔥 prevent stacking
+    this.clearAutoScroll();
+    if (this.destroyed) return;
 
     this.autoScrollInterval = setInterval(() => {
-      if (!this.isHovered && !this.isDragging) {
+      if (!this.isHovered && !this.isDragging && this.images.length > 1) {
         this.currentIndex++;
         this.setPositionByIndex();
       }
@@ -185,15 +213,24 @@ export class CasrolComponent implements OnInit, OnDestroy {
 
   pause() {
     this.isHovered = true;
-    this.clearAutoScroll(); // 🔥 instant stop
+    this.clearAutoScroll();
   }
 
   resume() {
     this.isHovered = false;
-    this.startAutoScroll(); // 🔥 clean restart
+    this.startAutoScroll();
   }
 
   ngOnDestroy(): void {
+    this.destroyed = true;
     this.clearAutoScroll();
+    if (this.transitionTimeout) {
+      clearTimeout(this.transitionTimeout);
+      this.transitionTimeout = null;
+    }
+    if (this.reloadTimeout) {
+      clearTimeout(this.reloadTimeout);
+      this.reloadTimeout = null;
+    }
   }
 }

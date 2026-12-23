@@ -104,10 +104,12 @@ export class SettingComponent implements OnInit {
             full_name: '',
             image: '',
             password: '',
+            confirm_password: '',
             status: '1',
             user_type: '2',
             username: '',
           });
+          this.get_user_list();
         } else {
           Swal.fire({ title: res.message, icon: 'error' });
         }
@@ -150,19 +152,19 @@ export class SettingComponent implements OnInit {
     }
   }
   submit_gallery_images() {
-    let images = this.base64code4image3.split(',');
-    let body = {
-      file_name: this.file_name3,
-      file: images,
-      status: this.gallery_list_form2.value.status,
-      gallery_id: this.gallery_list_form2.value.gallery_id,
-      token: this.token,
-    };
-    if (!body.token) {
+    if (!this.token) {
       Swal.fire({ title: 'Please Login', icon: 'info' });
-    } else if (body.file.length == 0) {
+    } else if (!this.base64code4image3) {
       Swal.fire({ title: 'Please Select File', icon: 'info' });
     } else {
+      const images = this.base64code4image3.split(',').filter((x: string) => x);
+      const body = {
+        file_name: this.file_name3,
+        file: images,
+        status: this.gallery_list_form2.value.status,
+        gallery_id: this.gallery_list_form2.value.gallery_id,
+        token: this.token,
+      };
       this._auth.set_gallery_images(body).subscribe((res: any) => {
         if (res.status == 'success') {
           Swal.fire({ title: 'Submitted Successfully', icon: 'success' });
@@ -404,7 +406,7 @@ export class SettingComponent implements OnInit {
     });
     const reader = new FileReader();
     reader.onload = () => {
-      this.imageURL2 = reader.result as string;
+      this.imageURL3 = reader.result as string;
     };
     reader.readAsDataURL(file);
     // //////console.log(file)
@@ -453,7 +455,7 @@ export class SettingComponent implements OnInit {
     });
     const reader = new FileReader();
     reader.onload = () => {
-      this.imageURL2 = reader.result as string;
+      this.imageURL3 = reader.result as string;
     };
     reader.readAsDataURL(file);
     // //////console.log(file)
@@ -525,9 +527,13 @@ export class SettingComponent implements OnInit {
         (a: any) => a.gallery_id == this.filter_gallery_id
       );
     }
+    this.currentPage = 1;
+    this.updatePagination();
   }
   delete_image(item: any) {
-    let id = item.image_url.split('.amazonaws.com/')[1];
+    const id = item.image_url
+      ? item.image_url.split('.amazonaws.com/')[1] || item.image_url
+      : '';
     let array = [];
     let array1 = [];
     array.push(id);
@@ -580,6 +586,7 @@ export class SettingComponent implements OnInit {
     };
     this.current_user_id = item.user_id;
     this.module_access = [];
+    this.group = {};
     this._auth.get_all_module_access(body).subscribe((res: any) => {
       if (res.status == 'success') {
         this.module_access = res.data;
@@ -594,7 +601,6 @@ export class SettingComponent implements OnInit {
   }
   current_user_id: any = '';
   update_access() {
-    console.log(this.module_access_form.value);
     let obj: any = this.module_access_form.value;
     const trueKeys = Object.keys(obj).filter((key) => obj[key]);
     let body = {
@@ -606,7 +612,7 @@ export class SettingComponent implements OnInit {
     this._auth.save_module_access(body).subscribe((res: any) => {
       if (res.status == 'success') {
         Swal.fire({ title: 'Access Updated Successfully', icon: 'success' });
-        (<HTMLElement>document.getElementById('module_access_edit')).click();
+        document.getElementById('close_module_access')?.click();
       }
     });
   }

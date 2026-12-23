@@ -1,6 +1,5 @@
 import { Injectable } from '@angular/core';
-import { CanActivate } from '@angular/router';
-import { AuthService } from './auth.service';
+import { CanActivate, Router, UrlTree } from '@angular/router';
 import { CookieService } from 'ngx-cookie-service';
 
 @Injectable({
@@ -8,18 +7,14 @@ import { CookieService } from 'ngx-cookie-service';
 })
 export class AuthGuard implements CanActivate {
 
-  constructor(private _auth: AuthService,private service: CookieService){}
-  // constructor(private _http: HttpClient, ) {}
+  constructor(private router: Router, private service: CookieService){}
 
-  canActivate() {
-    // let l = this._auth.isLoggedIn();
-    let l = this.service.get('token');
-
-    if(l){
+  canActivate(): boolean | UrlTree {
+    const token = this.service.get('token');
+    if (token) {
       return true;
-    }else{
-      return false;
     }
+    return this.router.createUrlTree(['/login']);
   }
-  
+
 }

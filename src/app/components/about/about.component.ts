@@ -1,16 +1,17 @@
-import { Component, AfterViewInit } from '@angular/core';
+import { Component, AfterViewInit, OnDestroy } from '@angular/core';
 
 @Component({
   selector: 'app-about',
   templateUrl: './about.component.html',
   styleUrls: ['./about.component.css']
 })
-export class AboutComponent implements AfterViewInit {
+export class AboutComponent implements AfterViewInit, OnDestroy {
+  private observer?: IntersectionObserver;
 
   aboutData = [
     {
       image: 'assets/images/tribal.jpg',
-      text: `Chhattisgarh is a state presently with 27 states. Bastar is a south-part of Chhattisgarh, a state located centrally in India. The area of Bastar was 40,836 kilometer square. Later it got divided into 7 districts- Bastar, Dantewada, Kanker, Sukma, Narayanpur, Bijapur, Kondagoan. There are many local tribes living in this specific part of India, namely- The Gond, The Halba, The Mahara, The Thakad, The Dhurvaa, The Abhuj Maria, The Bhatra, The Telunga. Population of Chhattisgarh is 25.5 million as per 2011 census. The Literacy rate in Chhattisgarh state is 61%.`
+      text: `Chhattisgarh is a state presently with 27 districts. Bastar is a south-part of Chhattisgarh, a state located centrally in India. The area of Bastar was 40,836 kilometer square. Later it got divided into 7 districts- Bastar, Dantewada, Kanker, Sukma, Narayanpur, Bijapur, Kondagoan. There are many local tribes living in this specific part of India, namely- The Gond, The Halba, The Mahara, The Thakad, The Dhurvaa, The Abhuj Maria, The Bhatra, The Telunga. Population of Chhattisgarh is 25.5 million as per 2011 census. The Literacy rate in Chhattisgarh state is 61%.`
     },
     {
       image: 'assets/images/naxals.jpg',
@@ -40,7 +41,7 @@ export class AboutComponent implements AfterViewInit {
   }
 
   ngAfterViewInit() {
-    const observer = new IntersectionObserver((entries) => {
+    this.observer = new IntersectionObserver((entries) => {
       entries.forEach(entry => {
         if (entry.isIntersecting) {
           entry.target.classList.add('show');
@@ -49,7 +50,11 @@ export class AboutComponent implements AfterViewInit {
     }, { threshold: 0.2 });
 
     document.querySelectorAll('.fade-in').forEach(el => {
-      observer.observe(el);
+      this.observer?.observe(el);
     });
+  }
+
+  ngOnDestroy() {
+    this.observer?.disconnect();
   }
 }

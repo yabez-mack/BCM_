@@ -1,149 +1,124 @@
 <nav
-  class="navbar glass navbar-expand-lg car navbar-transparent navbar-absolute fixed-top"
-  style=" border-radius: 0px"
+  class="navbar glass navbar-expand-lg navbar-transparent navbar-absolute fixed-top"
+  style="border-radius: 0px"
 >
-  <div class="container-fluid">
-    <!-- <div class="navbar-wrapper">
-      
-      <a class="navbar-brand" style="color:tomato;min-height: 25px;" href="#pablo">{{ '' }}</a>
-    </div> -->
-    <!-- [class.ml-auto]="!menuStatus" -->
-    <div class="col-3 col-md-2 header__pan toggle header-mobile">
-      <div style="display: flex; align-items: center; flex-direction: row">
-        <img routerLink="/home" width="50px" class="shake-on-hover" src="/assets/images/mono_new.png" />
+  <div class="container-fluid d-flex align-items-center justify-content-between">
+    <div class="header__pan toggle header-mobile">
+      <div style="display: flex; align-items: center; flex-direction: row; gap: 10px;">
+        <img routerLink="/home" width="44px" class="shake-on-hover" src="assets/images/mono_new.png" alt="BCM Movement" />
         <span
-          class="ml-3"
           style="
             font-family: 'Bebas Neue', fantasy;
-    letter-spacing: 2px;
-    font-size: 23px;
-    color: aliceblue;
-text-shadow: 0 1px 2px rgba(255,255,255,0.3);
+            letter-spacing: 2px;
+            font-size: 22px;
+            color: aliceblue;
+            white-space: nowrap;
+            text-shadow: 0 1px 2px rgba(255,255,255,0.3);
+            cursor: pointer;
           "
+          routerLink="/home"
           >BCM MOVEMENT</span
         >
       </div>
     </div>
-    <div *ngIf="!mobile" style="    display: flex
-    ;
-        justify-content: center;
-        align-items: center;" class="col-8 col-md-8">
+
+    <div *ngIf="!mobile" style="display: flex; justify-content: center; align-items: center; flex: 1;">
       <a
         [routerLink]="item.routeLink"
         style="
           font-weight: 700;
           padding: 5px 10px;
-          color:aliceblue;
+          color: aliceblue;
           text-decoration: none;
           font-size: 15px;
         "
         [ngClass]="activeRoute == item.routeLink.split('/')[1] ? 'active' : ''"
-        class="underline-with-padding ml-3 mr-3 "
+        class="underline-with-padding mx-2"
         *ngFor="let item of modules"
         >{{ item.module_name }}</a
       >
     </div>
+
     <div
       *ngIf="!mobile"
-      class="col-2 col-md-2"
-      style="display: flex; align-items: center; justify-content: end"
+      style="display: flex; align-items: center; justify-content: flex-end;"
     >
       <a
         *ngIf="!token"
-        type="button"
-        class="hamburger close-sidebar-btn hamburger--elastic text-gray-800 hover:text-gray-500 "
-        data-class="closed-sidebar"
-        href="#/login"
-        style="    text-decoration: none;
-        padding: 0px 20px;
-        font-weight: 700;
-        color: white;;
-        "
+        routerLink="/login"
+        style="text-decoration: none; padding: 6px 20px; font-weight: 700; color: white;"
+        class="glass-button"
       >
         LOGIN
       </a>
 
-      <div *ngIf="token" class="relative inline-block text-left">
+      <div *ngIf="token" style="position: relative; display: inline-block;">
         <button
-          (click)="setdropdown()"
+          type="button"
+          (click)="toggleUserMenu($event)"
           id="dropdownButton1"
-          class="py-2 px-5 text-sm font-medium glass-button"
+          class="py-2 px-4 text-sm font-medium glass-button"
         >
-          {{
-            full_name
-              ? full_name == undefined || full_name != "Admin"
-                ? "Admin"
-                : full_name
-              : "Admin"
-          }}
+          {{ full_name || 'Admin' }}
         </button>
 
         <div
+          *ngIf="isUserMenuOpen"
           id="dropdownMenu1"
-          class="absolute right-0 mt-2 w-48 glass-conainer border border-gray-200 rounded-md shadow-lg hidden"
-          style="background: #cdcdcd91;"
+          class="glass-dropdown"
+          style="position: absolute; right: 0; top: 100%; margin-top: 8px; min-width: 160px; background: rgba(30, 30, 60, 0.92);"
         >
-          <div class="">
-            <a
-              (click)="logout()"
-              style="
-                cursor: pointer;
-                text-decoration: none;
-                color: darkslategrey;
-              "
-              class="block px-4 py-2 text-sm"
-              >Logout</a
-            >
-          </div>
+          <a
+            (click)="logout()"
+            class="glass-dropdown-item"
+            style="color: #fff;"
+            >Logout</a
+          >
         </div>
       </div>
     </div>
-    <div *ngIf="mobile" class="col-1 col-md-2">
+
+    <div *ngIf="mobile" style="position: relative;">
       <button
-        (click)="setdropdown2()"
+        type="button"
+        (click)="toggleMobileMenu($event)"
         id="dropdownButton2"
-        style="border: none; background-color: transparent"
+        aria-label="Toggle navigation"
+        class="glass-icon-button"
       >
-        <span class="hamburger-box">
-          <i
-            style="font-size: 25px;     color: #f0f8ff82;"
-            class="fa-solid fa-bars"
-          ></i>
-        </span>
+        <i style="font-size: 22px; color: #f0f8ff;" class="fa-solid fa-bars"></i>
       </button>
 
       <div
+        *ngIf="isMobileMenuOpen"
         id="dropdownMenu2"
-        class="absolute right-0 mt-2 w-48 glass-container hidden"
-        style="background: #c6c6c685 !important;"
+        class="glass-dropdown"
+        style="position: absolute; right: 0; top: 100%; margin-top: 8px; min-width: 190px; background: rgba(30, 30, 60, 0.95);"
       >
-        <div class="py-1" *ngFor="let item of modules">
+        <div *ngFor="let item of modules">
           <a
             [routerLink]="item.routeLink"
-            style="cursor: pointer; text-decoration: none; color: darkslategrey"
-            class="block px-4 py-2 text-sm text-gray-700 hover:bg-gray-100 underline-with-padding"
-            [ngClass]="
-              activeRoute == item.routeLink.split('/')[1] ? 'active' : ''
-            "
-            (click)="onDropdownItemClick()"
+            class="glass-dropdown-item"
+            style="color: #fff;"
+            [ngClass]="activeRoute == item.routeLink.split('/')[1] ? 'active' : ''"
+            (click)="closeMenus()"
             >{{ item.module_name }}</a
           >
         </div>
-        <div *ngIf="!token" class="py-1 px-1">
+        <div *ngIf="!token">
           <a
-          [routerLink]="'login'"
-            style="cursor: pointer; text-decoration: none; color: darkslategrey"
-            class="block px-4 py-2 text-sm text-gray-700 hover:bg-gray-100"
-            (click)="onDropdownItemClick()"
-
+            routerLink="/login"
+            class="glass-dropdown-item"
+            style="color: #fff;"
+            (click)="closeMenus()"
             >Login</a
           >
         </div>
-        <div *ngIf="token" class="py-1 px-1">
-          <a 
+        <div *ngIf="token">
+          <a
             (click)="logout()"
-            style="cursor: pointer; text-decoration: none; color: darkslategrey"
-            class="block px-4 py-2 text-sm text-gray-700 hover:bg-gray-100"
+            class="glass-dropdown-item"
+            style="color: #fff;"
             >Logout</a
           >
         </div>
@@ -154,5 +129,5 @@ text-shadow: 0 1px 2px rgba(255,255,255,0.3);
 <mat-progress-bar
   *ngIf="this._auth.getLoading()"
   mode="indeterminate"
-  style="z-index: 99999; position: fixed"
+  style="z-index: 99999; position: fixed; top: 0; left: 0; right: 0;"
 ></mat-progress-bar>

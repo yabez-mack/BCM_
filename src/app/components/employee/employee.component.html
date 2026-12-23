@@ -3,9 +3,9 @@
     <mat-tab-group mat-stretch-tabs="false" mat-align-tabs="start">
       <mat-tab label="All Employee">
 
-        <div class="main-contet">
+        <div>
 
-          <div class="glass-conainer">
+          <div>
 
             <!-- HEADER -->
             <div class="table-header mt-2 mb-0">
@@ -264,7 +264,7 @@
               <option value="unmarried">UnMarried</option>
               <option value="married">Married</option>
               <option value="divorced">Divorced</option>
-              <option value="widow/widower">Divorced</option>
+              <option value="widow/widower">Widow/Widower</option>
             </select>
 
             <div class="sm:w-1/1_5 md:w-1/5 flex items-center justify-end">
@@ -290,9 +290,10 @@
             <div class="sm:w-1/1_5 md:w-1/5 flex items-center justify-end">
               No of Children
             </div>
-            <input (input)="onNumberOfChildrenChange2()" type="number" formControlName="no_of_children"
+            <input (input)="onNumberOfChildrenChange2()" min="0" type="number" formControlName="no_of_children"
               class="sm:w-1/1_5 md:w-1/3_5 glass-input" placeholder="No. of Children" />
 
+            <div class="table-wrapper w-full">
             <table formArrayName="children2" class="modern-table">
               <thead>
 
@@ -302,7 +303,7 @@
                   <th scope="col" class="px-3 py-2">DOB</th>
                   <th scope="col" class="px-3 py-2">Gender</th>
                   <th scope="col" class="px-3 py-2">Education</th>
-                  <th scope="col" class="px-3 py-2">Martial Status</th>
+                  <th scope="col" class="px-3 py-2">Marital Status</th>
                 </tr>
               </thead>
               <tbody>
@@ -323,7 +324,7 @@
 
                   <!-- Gender select -->
                   <td class="px-3 py-2">
-                    <select formControlName="gender" class="w-full glass-select file-padding file-padding">
+                    <select formControlName="gender" class="w-full glass-select file-padding">
                       <option value="Male">Male</option>
                       <option value="Female">Female</option>
                     </select>
@@ -337,18 +338,19 @@
 
                   <!-- Marital Status select -->
                   <td class="px-3 py-2">
-                    <select formControlName="marital_status" class="w-full glass-select file-padding file-padding">
+                    <select formControlName="marital_status" class="w-full glass-select file-padding">
                       <option value="" disabled>Select Status</option>
                       <option value="unmarried">UnMarried</option>
                       <option value="married">Married</option>
                       <option value="divorced">Divorced</option>
-                      <option value="widow/widower">Divorced</option>
+                      <option value="widow/widower">Widow/Widower</option>
                     </select>
                   </td>
                 </tr>
               </tbody>
 
             </table>
+            </div>
 
 
 
@@ -385,7 +387,7 @@
               class="sm:w-1/1_5 md:w-1/3_5 glass-select file-padding" />
 
             <div class="w-full mt-3 flex justify-center">
-              <button (click)="submit_user()"
+              <button type="button" (click)="submit_user()"
                 class="glass-button">
                 SUBMIT
               </button>
@@ -401,7 +403,7 @@
 </div>
 <div class="modal fade" id="edit_employee" tabindex="-1" role="dialog" aria-labelledby="exampleModalLabel"
   aria-hidden="true">
-  <div class="modal-dialog modal-dialog-centered modal-lg w-90" style="max-width: 95%" role="document">
+  <div class="modal-dialog modal-dialog-centered modal-lg" style="max-width: 95%" role="document">
     <div class="modal-content glass-container p-1" >
       <div class="modal-header" style="
           padding: 10px 20px;
@@ -415,7 +417,7 @@
       </div>
 
       <div class="modal-body" >
-        <mat-tab-group mat-stretch-tabs="false" class="glass-conatainer" mat-align-tabs="start">
+        <mat-tab-group mat-stretch-tabs="false" mat-align-tabs="start">
           <mat-tab label="Employee Detail">
             <form [formGroup]="user_form_edit" class="flex flex-wrap" style="grid-gap: 3%;color: aliceblue;">
               <div class="sm:w-1/1_5 md:w-1/5 flex items-center justify-end">
@@ -593,7 +595,7 @@
                 <option value="unmarried">UnMarried</option>
                 <option value="married">Married</option>
                 <option value="divorced">Divorced</option>
-                <option value="widow/widower">Divorced</option>
+                <option value="widow/widower">Widow/Widower</option>
               </select>
 
               <div class="sm:w-1/1_5 md:w-1/5 flex items-center justify-end">
@@ -622,6 +624,7 @@
               <input (input)="onNumberOfChildrenChange()" min="0" type="number" formControlName="no_of_children"
                 class="sm:w-1/1_5 md:w-1/3_5 glass-input" placeholder="No. of Children" />
 
+              <div class="table-wrapper w-full">
               <table formArrayName="children"
                 class="modern-table">
                 <thead>
@@ -632,7 +635,7 @@
                     <th scope="col" class="px-3 py-2">DOB</th>
                     <th scope="col" class="px-3 py-2">Gender</th>
                     <th scope="col" class="px-3 py-2">Education</th>
-                    <th scope="col" class="px-3 py-2">Martial Status</th>
+                    <th scope="col" class="px-3 py-2">Marital Status</th>
                   </tr>
                 </thead>
                 <tbody>
@@ -672,13 +675,14 @@
                         <option value="unmarried">UnMarried</option>
                         <option value="married">Married</option>
                         <option value="divorced">Divorced</option>
-                        <option value="widow/widower">Divorced</option>
+                        <option value="widow/widower">Widow/Widower</option>
                       </select>
                     </td>
                   </tr>
                 </tbody>
 
               </table>
+              </div>
 
 
 
@@ -714,7 +718,7 @@
 
 
             <div class="w-full mt-3 flex justify-center">
-              <button (click)="update_user()"
+              <button type="button" (click)="update_user()"
                 class="glass-button">
                 SUBMIT
               </button>
@@ -740,7 +744,7 @@
                   class="sm:w-1/1_5 md:w-1/3_5 glass-select file-padding" />
                 <div class="w-full flex justify-center">
 
-                  <button (click)="upload_document()"
+                  <button type="button" (click)="upload_document()"
                     class="glass-button">UPLOAD</button>
                 </div>
 
@@ -781,25 +785,25 @@
                 </thead>
                 <tbody>
 
-                  <tr class="" *ngFor="let item of document_list | search : searchEmployee">
+                  <tr class="" *ngFor="let item of document_list">
                     <td scope="col" class="px-3 py-2">{{ item.document_name }}</td>
                     <td scope="col" class="px-2 py-2">
                       <div class="flex flex-wrap align-items-center space-x-2" style="padding: 0px">
                         <img class="" style="width: 50px;  height: 50px" src="{{
                         item.url
                           ? item.url.split('/').pop().split('.').pop()=='xlsx'?'assets/images/excel.png':item.url.split('/').pop().split('.').pop()=='pdf'?'assets/images/pdf.png':item.url.split('/').pop().split('.').pop()=='zip'?'assets/images/zip.png'
-                          : item.url:'assets/images/student_profile.png'
+                          : item.url:'assets/images/profile.png'
                       }}" />
   
                       </div>
                     </td>
   
                     <td scope="col" class="text-center px-3 py-2">
-                      <a [href]="item.url" target="_blank"
+                      <a [href]="item.url" target="_blank" rel="noopener noreferrer"
                         style="background: transparent; border: none;color:green;font-size: 20px;">
                         <i class="fa-solid fa-cloud-arrow-down"></i>
                       </a>
-                      <button data-bs-toggle="modal" data-bs-target="#edit_employee"
+                      <button type="button"
                         style="background: transparent; border: none;color:red;font-size: 20px;"
                         (click)="delete_file(item)" class="ml-4">
                         <i class="fa-solid fa-trash"></i>

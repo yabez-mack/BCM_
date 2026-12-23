@@ -91,15 +91,16 @@ export class AdminHomepageComponent implements OnInit {
       let body = {};
 
       this._auth.get_events(body).subscribe((res: any) => {
-        if ((res.status = 'success')) {
+        if (res.status === 'success') {
           this.program_data = res.data;
           let current_date= new Date()
           if(this.program_data){
 
-            this.program_data=this.program_data.filter((a:any)=>new Date(String(a.event_start_date)).getTime()>current_date.getTime())
-            this.program_data=this.program_data = this.program_data.sort((a: any, b: any) => 
-              new Date(String(a.event_start_date)).getTime() - new Date(String(b.event_start_date)).getTime()
-            ).slice(0, 5);
+            this.program_data = this.program_data
+              .filter((a:any)=>new Date(String(a.event_start_date)).getTime()>current_date.getTime())
+              .sort((a: any, b: any) => 
+                new Date(String(a.event_start_date)).getTime() - new Date(String(b.event_start_date)).getTime()
+              ).slice(0, 5);
           }
 
           sessionStorage.setItem(
@@ -110,19 +111,20 @@ export class AdminHomepageComponent implements OnInit {
       });
     } else {
       let vals:any = sessionStorage.getItem('program_data');
-      this.program_data = JSON.parse(vals);
+      this.program_data = JSON.parse(vals) || [];
       let body = {};
       setTimeout(() => {
         this._auth.get_events(body).subscribe((res: any) => {
-          if ((res.status = 'success')) {
+          if (res.status === 'success') {
             this.program_data = res.data;
             let current_date= new Date()
             if(this.program_data){
 
-              this.program_data=this.program_data.filter((a:any)=>new Date(String(a.event_start_date)).getTime()>current_date.getTime())
-              this.program_data=this.program_data = this.program_data.sort((a: any, b: any) => 
-                new Date(String(a.event_start_date)).getTime() - new Date(String(b.event_start_date)).getTime()
-              ).slice(0, 5);
+              this.program_data = this.program_data
+                .filter((a:any)=>new Date(String(a.event_start_date)).getTime()>current_date.getTime())
+                .sort((a: any, b: any) => 
+                  new Date(String(a.event_start_date)).getTime() - new Date(String(b.event_start_date)).getTime()
+                ).slice(0, 5);
             }
 
             sessionStorage.setItem(
@@ -134,12 +136,13 @@ export class AdminHomepageComponent implements OnInit {
       }, 2000);
     }
   }
-  isValidJSON(str:any) {
+  isValidJSON(str: any) {
+    if (!str) return false;
     try {
-      JSON.parse(str); 
-      return true;  
+      const parsed = JSON.parse(str);
+      return Array.isArray(parsed);
     } catch (e) {
-      return false;  
+      return false;
     }
   }
 }

@@ -122,10 +122,9 @@ export class AuthService {
       input
     );
   }
-  get_songs(input: any) {
-    return this._http.post<any>(
-      `https://api.bcmmovement.in/lyric/get_songs`,
-      input
+  get_songs(input?: any) {
+    return this._http.get<any>(
+      `https://api.bcmmovement.in/lyric/get_songs`
     );
   }
   update_song(input: any) {

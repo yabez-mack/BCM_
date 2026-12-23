@@ -15,14 +15,14 @@
               Image
             </div>
 
-            <input formControlName="file" (change)="onChangeImage($event)" type="file"
+            <input formControlName="file" (change)="onChangeImage($event)" type="file" accept="image/*"
               class="sm:w-1/1_5 md:w-1/3_5 glass-input file-padding" />
             <div class="sm:w-1/1_5 md:w-1/5 flex items-center justify-end">
               Details
             </div>
             <input formControlName="detail" class="sm:w-1/1_5 md:w-1/3_5 glass-input" placeholder="Enter Detail" />
             <div class="w-full mt-3 flex justify-center">
-              <button (click)="submit_dashboard_casrol()" class="glass-button">
+              <button type="button" (click)="submit_dashboard_casrol()" class="glass-button">
                 SUBMIT
               </button>
             </div>
@@ -48,17 +48,17 @@
             </div>
             <input formControlName="event_end_date" type="date" class="sm:w-1/1_5 md:w-1/3_5 glass-input" />
             <div class="sm:w-1/1_5 md:w-1/5 flex items-center justify-end">
-              Image URL
+              Image
             </div>
 
-            <input formControlName="file" (change)="onChangeImage2($event)" type="file"
+            <input formControlName="file" (change)="onChangeImage2($event)" type="file" accept="image/*"
               class="sm:w-1/1_5 md:w-1/3_5 glass-input file-padding" />
             <div class="sm:w-1/1_5 md:w-1/5 flex items-center justify-end">
               Detail
             </div>
             <input formControlName="detail" class="sm:w-1/1_5 md:w-1/3_5 glass-input" placeholder="Enter Detail" />
             <div class="w-full mt-3 flex justify-center">
-              <button (click)="submit_dashboard_program()" class="glass-button">
+              <button type="button" (click)="submit_dashboard_program()" class="glass-button">
                 SUBMIT
               </button>
             </div>
@@ -96,7 +96,7 @@
             </div>
             <input formControlName="image" class="sm:w-1/1_5 md:w-1/3_5 glass-input" placeholder="Enter Image Url" />
             <div class="w-full mt-3 flex justify-center">
-              <button (click)="submit_user()" class="glass-button">
+              <button type="button" (click)="submit_user()" class="glass-button">
                 SUBMIT
               </button>
             </div>
@@ -105,32 +105,38 @@
             class="text-2xl md:text-3xl pl-2 my-2 border-l-4 font-sans font-bold border-blue-600 ">
             User List
           </h2>
-          <table *ngIf="user_list.length > 0" class="modern-table" style="width:100%">
-            <tr class="">
-              <th scope="col" class="px-6 py-2">S.no</th>
-              <th scope="col" class="px-6 py-2">Full Name</th>
-              <th scope="col" class="text-center px-6 py-2">Access</th>
-            </tr>
-            <tr class="" *ngFor="let item of user_list; let i = index">
-              <td scope="col" class="px-6 py-2">{{ i + 1 }}</td>
-              <td scope="col" class="px-2 py-2">
-                <div class="flex flex-wrap align-items-center space-x-2" style="padding: 0px">
-                  <img class="" style="width: 50px; border-radius: 50%; height: 50px"
-                    [src]="item.image?base_url+item.image:'assets/images/profile.png'" />
-                  <span>
-                    {{ item.full_name }}
-                  </span>
-                </div>
-              </td>
+          <div *ngIf="user_list.length > 0" class="overflow-x-auto">
+            <table class="modern-table" style="width:100%">
+              <thead>
+                <tr>
+                  <th scope="col" class="px-6 py-2">S.no</th>
+                  <th scope="col" class="px-6 py-2">Full Name</th>
+                  <th scope="col" class="text-center px-6 py-2">Access</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr *ngFor="let item of user_list; let i = index">
+                  <td scope="col" class="px-6 py-2">{{ i + 1 }}</td>
+                  <td scope="col" class="px-2 py-2">
+                    <div class="flex flex-wrap align-items-center space-x-2" style="padding: 0px">
+                      <img style="width: 50px; border-radius: 50%; height: 50px; object-fit: cover;"
+                        [src]="item.image ? base_url + item.image : 'assets/images/profile.png'" />
+                      <span>
+                        {{ item.full_name }}
+                      </span>
+                    </div>
+                  </td>
 
-              <td scope="col" class="text-center px-6 py-2">
-                <button data-bs-toggle="modal" data-bs-target="#module_access_edit"
-                  style="background: transparent; border: none; color: aliceblue" (click)="get_access_item(item)">
-                  <i class="fa-solid fa-pen"></i>
-                </button>
-              </td>
-            </tr>
-          </table>
+                  <td scope="col" class="text-center px-6 py-2">
+                    <button type="button" data-bs-toggle="modal" data-bs-target="#module_access_edit"
+                      style="background: transparent; border: none; color: aliceblue" (click)="get_access_item(item)">
+                      <i class="fa-solid fa-pen"></i>
+                    </button>
+                  </td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
         </div>
       </mat-tab>
       <mat-tab label="Employee">
@@ -145,7 +151,7 @@
             <input formControlName="branch_name" class="sm:w-1/1_5 md:w-1/3_5 glass-input"
               placeholder="Enter Branch Name" />
             <div class="w-full mt-3 flex justify-center">
-              <button (click)="submit_branch()"
+              <button type="button" (click)="submit_branch()"
                 class="glass-button">
                 SUBMIT
               </button>
@@ -174,7 +180,7 @@
             <input formControlName="field_name" class="sm:w-1/1_5 md:w-1/3_5 glass-input" placeholder="Enter Title" />
 
             <div class="w-full mt-3 flex justify-center">
-              <button (click)="submit_field()" class="glass-button">
+              <button type="button" (click)="submit_field()" class="glass-button">
                 SUBMIT
               </button>
             </div>
@@ -193,7 +199,7 @@
             <input formControlName="designation" class="sm:w-1/1_5 md:w-1/3_5 glass-input" placeholder="Enter Title" />
 
             <div class="w-full mt-3 flex justify-center">
-              <button (click)="submit_designation()" class="glass-button">
+              <button type="button" (click)="submit_designation()" class="glass-button">
                 SUBMIT
               </button>
             </div>
@@ -212,7 +218,7 @@
             <input formControlName="name" class="sm:w-1/1_5 md:w-1/3_5 glass-input" placeholder="Enter Title" />
 
             <div class="w-full mt-3 flex justify-center">
-              <button (click)="save_gallery_list()" class="glass-button">
+              <button type="button" (click)="save_gallery_list()" class="glass-button">
                 SUBMIT
               </button>
             </div>
@@ -239,11 +245,11 @@
               Image
             </div>
 
-            <input formControlName="file" (change)="onChangeImage3($event)" type="file"
+            <input formControlName="file" (change)="onChangeImage3($event)" type="file" accept="image/*"
               class="sm:w-1/1_5 md:w-1/3_5 glass-input file-padding" multiple />
 
             <div class="w-full mt-3 flex justify-center">
-              <button (click)="submit_gallery_images()" class="glass-button">
+              <button type="button" (click)="submit_gallery_images()" class="glass-button">
                 SUBMIT
               </button>
             </div>
@@ -264,47 +270,52 @@
               </option>
             </select>
           </div>
-          <table *ngIf="images_list_filtered.length > 0" class="modern-table" style="color:aliceblue;width:100%">
-            <tr>
-              <th scope="col" class="px-6 py-2">S.no</th>
-              <th scope="col" class="px-6 py-2">Gallery Name</th>
-              <th scope="col" class="px-6 py-2">Image</th>
-              <th scope="col" class="text-center px-6 py-2">Action</th>
-            </tr>
-            <tr *ngFor="let item of paginatedImages; let i = index">
-              <td scope="col" class="px-6 py-2">{{ (currentPage - 1) * itemsPerPage + i + 1 }}</td>
-              <td scope="col" class="px-6 py-2">{{ item.gallery_name }}</td>
-              <td scope="col" class="px-2 py-2">
-                <div class="flex flex-wrap align-items-center space-x-2" style="padding: 0px">
-                  <img class="" style="width: 50px; border-radius: 50%; height: 50px"
-                    [src]="item.image_url ? base_url + item.image_url : 'assets/images/profile.png'" />
-                  <span>{{ item.file_name }}</span>
-                </div>
-              </td>
-              <td scope="col" class="text-center px-6 py-3">
-                <button class="" (click)="delete_image(item)">
-                  <i class="fa-solid fa-trash glass-button-delete"></i>
-                </button>
-              </td>
-            </tr>
-          </table>
+          <div *ngIf="images_list_filtered.length > 0" class="overflow-x-auto">
+            <table class="modern-table" style="color:aliceblue;width:100%">
+              <thead>
+                <tr>
+                  <th scope="col" class="px-6 py-2">S.no</th>
+                  <th scope="col" class="px-6 py-2">Gallery Name</th>
+                  <th scope="col" class="px-6 py-2">Image</th>
+                  <th scope="col" class="text-center px-6 py-2">Action</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr *ngFor="let item of paginatedImages; let i = index">
+                  <td scope="col" class="px-6 py-2">{{ (currentPage - 1) * itemsPerPage + i + 1 }}</td>
+                  <td scope="col" class="px-6 py-2">{{ item.gallery_name }}</td>
+                  <td scope="col" class="px-2 py-2">
+                    <div class="flex flex-wrap align-items-center space-x-2" style="padding: 0px">
+                      <img style="width: 50px; border-radius: 50%; height: 50px; object-fit: cover;"
+                        [src]="item.image_url ? base_url + item.image_url : 'assets/images/profile.png'" />
+                      <span>{{ item.file_name }}</span>
+                    </div>
+                  </td>
+                  <td scope="col" class="text-center px-6 py-3">
+                    <button type="button" class="glass-button-delete" (click)="delete_image(item)" aria-label="Delete image">
+                      <i class="fa-solid fa-trash"></i>
+                    </button>
+                  </td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
 
           <!-- Pagination Controls -->
-          <div class="flex justify-between items-center mb-2">
+          <div *ngIf="images_list_filtered.length > 0" class="flex justify-between items-center mb-2 mt-2">
             <div>
-             
-              <select id="itemsPerPage" class="glass-select file-padding px-2 py-1 rounded" (change)="onItemsPerPageChange($event)">
+              <select [(ngModel)]="itemsPerPage" id="itemsPerPage" class="glass-select file-padding px-2 py-1 rounded" (change)="onItemsPerPageChange($event)">
                 <option *ngFor="let opt of itemsPerPageOptions" [value]="opt">{{ opt }}</option>
               </select>
             </div>
 
-            <div  class="flex gap-2">
-              <button (click)="prevPage()" [disabled]="currentPage === 1"
+            <div *ngIf="images_list_filtered.length > itemsPerPage" class="flex gap-2">
+              <button type="button" (click)="prevPage()" [disabled]="currentPage === 1"
                 class="glass-button">Prev</button>
               <span class="glass-button">
                 Page {{ currentPage }} / {{ totalPages }}
               </span>
-              <button (click)="nextPage()" [disabled]="currentPage === totalPages"
+              <button type="button" (click)="nextPage()" [disabled]="currentPage >= totalPages"
                 class="glass-button">Next</button>
             </div>
           </div>
@@ -315,7 +326,7 @@
 </div>
 <div class="modal fade" id="module_access_edit" tabindex="-1" role="dialog" aria-labelledby="exampleModalLabel"
   aria-hidden="true">
-  <div class="modal-dialog modal-dialog-centered modal-lg w-50" style="max-width: 95%" role="document">
+  <div class="modal-dialog modal-dialog-centered modal-md" style="max-width: 95%" role="document">
     <div class="modal-content glass-container">
       <div class="modal-header" style="
           padding: 10px 20px;

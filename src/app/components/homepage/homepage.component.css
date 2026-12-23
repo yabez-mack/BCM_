@@ -109,6 +109,6 @@
 }
 
 /* ===== SCROLLBAR HIDE ===== */
-::-webkit-scrollbar {
+.event-scroll::-webkit-scrollbar {
   display: none;
 }

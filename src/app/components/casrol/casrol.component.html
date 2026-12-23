@@ -1,11 +1,10 @@
 <div class="carousel-container1"
      (mouseenter)="pause()"
-     (mouseleave)="resume()"
+     (mouseleave)="resume(); onDragEnd()"
 
      (mousedown)="onDragStart($event)"
      (mousemove)="onDragMove($event)"
      (mouseup)="onDragEnd()"
-     (mouseleave)="onDragEnd()"
 
      (touchstart)="onDragStart($event)"
      (touchmove)="onDragMove($event)"

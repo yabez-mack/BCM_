@@ -163,6 +163,7 @@ export class EmployeeComponent implements OnInit {
       family_image: this.base64code4image2,
       family_image_name: this.file_name2,
       image_name: this.file_name,
+      gender: this.user_form.value.gender,
       branch: this.user_form.value.branch,
       status: this.user_form.value.status,
       blood_group: this.user_form.value.blood_group,
@@ -232,7 +233,11 @@ export class EmployeeComponent implements OnInit {
             micr: '',
             no_of_children:0
           });
-          this.children2.clear()
+          this.children2.clear();
+          this.base64code4image = '';
+          this.base64code4image2 = '';
+          this.file_name = '';
+          this.file_name2 = '';
 
           this.get_latest_employee_id();
           this.get_employee();
@@ -274,6 +279,7 @@ export class EmployeeComponent implements OnInit {
         : this.default_url2,
       family_image_name: this.base64code4image4 ? this.file_name4 : '',
       image_name: this.base64code4image3 ? this.file_name3 : '',
+      gender: this.user_form_edit.value.gender,
       branch: this.user_form_edit.value.branch,
       status: this.user_form_edit.value.status,
       language_speak: this.user_form_edit.value.language_speak,
@@ -343,6 +349,10 @@ export class EmployeeComponent implements OnInit {
             no_of_children:0,
           });
           this.children.clear();
+          this.base64code4image3 = '';
+          this.base64code4image4 = '';
+          this.file_name3 = '';
+          this.file_name4 = '';
 
           this.get_employee();
           (<HTMLElement>document.getElementById('close_edit_employee')).click()
@@ -359,6 +369,11 @@ export class EmployeeComponent implements OnInit {
     this.employee_id = item.id;
     this.default_url = item.image;
     this.default_url2 = item.family_image;
+    this.base64code4image3 = '';
+    this.base64code4image4 = '';
+    this.file_name3 = '';
+    this.file_name4 = '';
+    this.document_list = [];
     this.user_form_edit.patchValue({
       address: item.address,
       adhar: item.adhar,

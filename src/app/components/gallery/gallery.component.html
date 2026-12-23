@@ -10,11 +10,13 @@
     <!-- Gallery -->
     <lightgallery class="gallery-grid" [settings]="settings" (onInit)="onInit($event)">
       <a
-      [attr.data-lg-size]="'1024-768'" 
-             [attr.href]="base_url+image.image_url"
-             [attr.data-lightbox]="image.id" 
-       *ngFor="let image of images" class="gallery-item" [href]="base_url + image.image_url">
-        <img [src]="base_url + image.thumb_url" alt="Gallery Image" />
+        [attr.data-lg-size]="'1024-768'"
+        [attr.data-lightbox]="image.id"
+        [href]="image.image_url ? base_url + image.image_url : 'assets/images/profile.png'"
+        *ngFor="let image of images"
+        class="gallery-item"
+      >
+        <img [src]="image.thumb_url ? base_url + image.thumb_url : 'assets/images/profile.png'" alt="Gallery Image" />
       </a>
     </lightgallery>
   </div>

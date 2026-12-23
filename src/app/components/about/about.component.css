@@ -152,7 +152,7 @@
   .timeline-item.left,
   .timeline-item.right {
     left: 0;
-    padding:20px 4px 20px 30px
+    padding: 20px 8px 20px 44px;
   }
 
   .timeline-dot {

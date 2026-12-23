@@ -59,7 +59,6 @@ import { LightgalleryModule } from 'lightgallery/angular';
     NgxPaginationModule,
     BrowserAnimationsModule,
     MatIconModule,
-    FormsModule,
     MatSelectModule,
     MatFormFieldModule,
     MatTooltipModule,

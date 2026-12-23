@@ -37,60 +37,20 @@ export class AppComponent implements OnInit {
   }
   constructor(public _auth: AuthService,private router: Router, private activatedRoute: ActivatedRoute) {}
   activeComponent: any;
-  url: any=window.location.href;;
+  url: string = '';
   login_page: boolean = false;
-  onActivate(item?: any) {
-    // let page = item.constructor.name;
-    // console.log(page)
-    // console.log(this.url)
-    // if (page == 'AdminLoginComponent') {
-    //   this.login_page = true;
-    // } else {
-    //   this.login_page = false;
-    // }
-    this.url=window.location.href
-    if (this.url?.indexOf('login') !== -1) {
-      this.login_page = true;
-      
-    } else {
-      this.login_page = false;
-    }
-    // this.router.events.subscribe(() => {
-    //   const currentRoute = this.activatedRoute.snapshot.firstChild;
-    //   if (currentRoute) {
-    //     this.activeComponent = currentRoute.component?.name;
-    //     // console.log('Active component:', this.activeComponent);
-       
-    //   }
-    // });
-    // this.router.events.pipe(
-    //   filter(event => event instanceof NavigationEnd)
-    // ).subscribe(() => {
-    //   const currentRoute = this.activatedRoute.snapshot.firstChild;
-    //   const activeComponent = currentRoute ? currentRoute.component?.name : 'Unknown';
-    //   // this.activeComponentChanged.emit(activeComponent);
-    //   console.log('Active Component:', activeComponent);
-    //   if(activeComponent=='AdminLoginComponent'){
-    //     this.login_page = true;
-        
-    //   }
-    //   else{
-        
-    //     this.login_page = false;
-    //   }
-    // });
-    
 
+  private updateLoginState(currentUrl: string) {
+    const cleanUrl = (currentUrl || '').split('?')[0].split('#')[0];
+    this.login_page = cleanUrl === '/login' || cleanUrl.startsWith('/login/');
   }
+
   ngOnInit(): void {
-    this.onActivate()
-    // console.log(this.url)
-    // this.onActivate()
-    // if (this.url?.indexOf('login') !== -1) {
-    //   this.login_page = true;
-      
-    // } else {
-    //   this.login_page = false;
-    // }
+    this.updateLoginState(this.router.url);
+    this.router.events
+      .pipe(filter((event): event is NavigationEnd => event instanceof NavigationEnd))
+      .subscribe((event) => {
+        this.updateLoginState(event.urlAfterRedirects);
+      });
   }
 }

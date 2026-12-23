@@ -1,12 +1,11 @@
 import { DatePipe } from '@angular/common';
-import { Component, OnInit } from '@angular/core';
+import { Component, ElementRef, OnInit, ViewChild } from '@angular/core';
 import { FormBuilder } from '@angular/forms';
 import { Router } from '@angular/router';
 import { CookieService } from 'ngx-cookie-service';
 import { AuthService } from 'src/app/auth.service';
 import Swal from 'sweetalert2';
 import { NavbarComponent } from '../../header-footer/navbar/navbar.component';
-import { AnyComponent } from '@fullcalendar/core/preact';
 
 @Component({
   selector: 'app-mobile_app',
@@ -17,10 +16,23 @@ export class MobileAppComponent implements OnInit {
   // ==========================
   // Pagination variables
   // ==========================
-  page = 1;
-  pageSize = 10;       // default items per page
-  pagedSongs: any[] = [];
-  pageSizeOptions = [5, 10, 20, 50, 100];
+  currentPage: number = 1;
+  itemsPerPage: number = 10;
+  itemsPerPageOptions = [5, 10, 20, 50, 100];
+  paginatedSongs: any[] = [];
+  filteredSongs: any[] = [];
+
+  @ViewChild('addAudioInput') addAudioInput?: ElementRef<HTMLInputElement>;
+  @ViewChild('editAudioInput') editAudioInput?: ElementRef<HTMLInputElement>;
+
+  addAudioBase64: string = '';
+  addAudioName: string = '';
+  isReadingAddAudio: boolean = false;
+
+  editAudioBase64: string = '';
+  editAudioName: string = '';
+  existingAudioUrl: string = '';
+  isReadingEditAudio: boolean = false;
 
   token: any = '';
   user_id: any = '';
@@ -43,8 +55,8 @@ export class MobileAppComponent implements OnInit {
   dashboard_casrol_form = this._fb.group({ title: [''], url: [''], detail: [''], type: ['1'], status: ['1'] });
   dashboard_program_form = this._fb.group({ title: [''], url: [''], detail: [''], type: ['2'], status: ['1'] });
   user_form = this._fb.group({ username: [''], password: [''], full_name: [''], user_id: [''], status: ['1'], user_type: ['1'], image: [''] });
-  lyrics_form = this._fb.group({ song: [''], name: [''], serial_no: [''], artist: [''], language: [''], album: [''], image: [''], video_url: [''] });
-  lyrics_form_edit = this._fb.group({ id: [''], song: [''], name: [''], serial_no: [''], artist: [''], language: [''], album: [''], image: [''], video_url: [''] });
+  lyrics_form = this._fb.group({ song: [''], name: [''], serial_no: [''], artist: [''], language: [''], album: [''], image: [''], video_url: [''], audio_url: [''] });
+  lyrics_form_edit = this._fb.group({ id: [''], song: [''], name: [''], serial_no: [''], artist: [''], language: [''], album: [''], image: [''], video_url: [''], audio_url: [''] });
 
   ngOnInit(): void {
     this.token = this.service.get('token');
@@ -59,105 +71,172 @@ export class MobileAppComponent implements OnInit {
   // ==========================
   // Pagination Methods
   // ==========================
-  updatePagedSongs() {
-   const filtered = this.song_list.filter(song =>
-    !this.searchLyrics || song.name.toLowerCase().includes(this.searchLyrics.toLowerCase())
-  );
-
-  const start = (this.page - 1) * this.itemsPerPage;
-  const end = start + this.itemsPerPage;
-
-  this.pagedSongs = filtered.slice(start, end);
-  this.paginatedSongs = this.pagedSongs; // bind to template
+  private applyFilter(): any[] {
+    const query = (this.searchLyrics || '').trim().toLowerCase();
+    this.filteredSongs = this.song_list.filter(
+      (song) => !query || (song?.name || '').toLowerCase().includes(query)
+    );
+    return this.filteredSongs;
   }
 
-  
-  goToPage(p: any) { this.page = Number(p); this.updatePagedSongs(); }
-
-  changePageSize(size: number) {
-    this.pageSize = size;
-    this.page = 1; // reset to first page
-    this.updatePagedSongs();
+  onSearchChange(): void {
+    this.currentPage = 1;
+    this.updatePaginatedSongs();
   }
 
+  updatePaginatedSongs(): void {
+    const filtered = this.applyFilter();
+    const total = Math.max(1, Math.ceil(filtered.length / this.itemsPerPage));
+    if (this.currentPage > total) this.currentPage = total;
+    if (this.currentPage < 1) this.currentPage = 1;
+    const start = (this.currentPage - 1) * this.itemsPerPage;
+    const end = start + this.itemsPerPage;
+    this.paginatedSongs = filtered.slice(start, end);
+  }
+
+  nextPage(): void {
+    if (this.currentPage < this.totalPages()) {
+      this.currentPage++;
+      this.updatePaginatedSongs();
+    }
+  }
+
+  prevPage(): void {
+    if (this.currentPage > 1) {
+      this.currentPage--;
+      this.updatePaginatedSongs();
+    }
+  }
+
+  onItemsPerPageChange(event: any): void {
+    this.itemsPerPage = +event.target.value;
+    this.currentPage = 1;
+    this.updatePaginatedSongs();
+  }
+
+  totalPages(): number {
+    return Math.ceil(this.filteredSongs.length / this.itemsPerPage);
+  }
   // ==========================
-  // Condensed Pagination Logic
+  // Audio File Helpers (MP3 -> Base64)
   // ==========================
-  get paginationPages(): (number | string)[] {
-    const total = this.totalPages();
-    const pages: (number | string)[] = [];
+  private isValidMp3(file: File): boolean {
+    const ext = file.name.toLowerCase().endsWith('.mp3');
+    return ext || file.type === 'audio/mpeg' || file.type === 'audio/mp3';
+  }
 
-    if (total <= 7) {
-      for (let i = 1; i <= total; i++) pages.push(i);
-    } else {
-      // always show first 3
-      pages.push(1, 2, 3);
+  onAddAudioChange(event: Event): void {
+    const input = event.target as HTMLInputElement;
+    const file = input.files?.[0];
+    this.addAudioBase64 = '';
+    this.addAudioName = '';
+    this.isReadingAddAudio = false;
+    this.lyrics_form.patchValue({ audio_url: '' });
 
-      const startCurrent = Math.max(this.page - 1, 4);
-      const endCurrent = Math.min(this.page + 1, total - 3);
+    if (!file) return;
 
-      if (startCurrent > 4) pages.push('...');
-
-      for (let i = startCurrent; i <= endCurrent; i++) pages.push(i);
-
-      if (endCurrent < total - 3) pages.push('...');
-
-      // always show last 3
-      pages.push(total - 2, total - 1, total);
+    if (!this.isValidMp3(file)) {
+      Swal.fire({ title: 'File Error', text: 'Please select an MP3 audio file.', icon: 'error' });
+      input.value = '';
+      return;
     }
 
-    // remove duplicates & invalid pages
-    return pages.filter((p: any, idx, arr) => p >= 1 && p <= total && arr.indexOf(p) === idx);
+    this.addAudioName = file.name;
+    this.isReadingAddAudio = true;
+
+    const reader = new FileReader();
+    reader.onload = () => {
+      const result = reader.result as string;
+      const base64 = result.includes('base64,') ? result.split('base64,')[1] : result;
+      this.addAudioBase64 = base64;
+      this.lyrics_form.patchValue({ audio_url: base64 });
+      this.isReadingAddAudio = false;
+    };
+    reader.onerror = () => {
+      this.isReadingAddAudio = false;
+      this.addAudioBase64 = '';
+      this.addAudioName = '';
+      input.value = '';
+      Swal.fire({ title: 'Error', text: 'Failed to read the selected audio file.', icon: 'error' });
+    };
+    reader.readAsDataURL(file);
   }
- // Variables
-currentPage:any = 1;
-itemsPerPage:any = 10;
-itemsPerPageOptions = [5, 10, 20, 50];
-paginatedSongs: any[] = [];
-// song_list: any[] = []; // fetched from API
 
-// Update the current page slice
-updatePaginatedSongs() {
-  const start = (this.currentPage - 1) * this.itemsPerPage;
-  const end = start + this.itemsPerPage;
-  const filtered = this.song_list.filter(song =>
-    !this.searchLyrics || song.name.toLowerCase().includes(this.searchLyrics.toLowerCase())
-  );
-  this.paginatedSongs = filtered.slice(start, end);
-}
-
-// Pagination methods
-nextPage() {
-  if (this.currentPage < this.totalPages()) {
-    this.currentPage++;
-    this.updatePaginatedSongs();
+  clearAddAudio(): void {
+    this.addAudioBase64 = '';
+    this.addAudioName = '';
+    this.isReadingAddAudio = false;
+    this.lyrics_form.patchValue({ audio_url: '' });
+    if (this.addAudioInput?.nativeElement) this.addAudioInput.nativeElement.value = '';
   }
-}
 
-prevPage() {
-  if (this.currentPage > 1) {
-    this.currentPage--;
-    this.updatePaginatedSongs();
+  onEditAudioChange(event: Event): void {
+    const input = event.target as HTMLInputElement;
+    const file = input.files?.[0];
+    this.editAudioBase64 = '';
+    this.editAudioName = '';
+    this.isReadingEditAudio = false;
+    this.lyrics_form_edit.patchValue({ audio_url: this.existingAudioUrl || '' });
+
+    if (!file) return;
+
+    if (!this.isValidMp3(file)) {
+      Swal.fire({ title: 'File Error', text: 'Please select an MP3 audio file.', icon: 'error' });
+      input.value = '';
+      return;
+    }
+
+    this.editAudioName = file.name;
+    this.isReadingEditAudio = true;
+
+    const reader = new FileReader();
+    reader.onload = () => {
+      const result = reader.result as string;
+      const base64 = result.includes('base64,') ? result.split('base64,')[1] : result;
+      this.editAudioBase64 = base64;
+      this.lyrics_form_edit.patchValue({ audio_url: base64 });
+      this.isReadingEditAudio = false;
+    };
+    reader.onerror = () => {
+      this.isReadingEditAudio = false;
+      this.editAudioBase64 = '';
+      this.editAudioName = '';
+      this.lyrics_form_edit.patchValue({ audio_url: this.existingAudioUrl || '' });
+      input.value = '';
+      Swal.fire({ title: 'Error', text: 'Failed to read the selected audio file.', icon: 'error' });
+    };
+    reader.readAsDataURL(file);
   }
-}
 
-onItemsPerPageChange(event: any) {
-  this.itemsPerPage = +event.target.value;
-  this.currentPage = 1; // reset to first page
-  this.updatePaginatedSongs();
-}
+  clearEditAudioSelection(): void {
+    this.editAudioBase64 = '';
+    this.editAudioName = '';
+    this.isReadingEditAudio = false;
+    this.lyrics_form_edit.patchValue({ audio_url: this.existingAudioUrl || '' });
+    if (this.editAudioInput?.nativeElement) this.editAudioInput.nativeElement.value = '';
+  }
 
-totalPages():number {
-  const filtered = this.song_list.filter(song =>
-    !this.searchLyrics || song.name.toLowerCase().includes(this.searchLyrics.toLowerCase())
-  );
-  return Number(Math.ceil(filtered.length / this.itemsPerPage));
-}
+  getAudioFileName(url: string): string {
+    if (!url) return '';
+    try {
+      return decodeURIComponent(url.split('?')[0].split('/').pop() || url);
+    } catch {
+      return url.split('/').pop() || url;
+    }
+  }
+
   // ==========================
   // Songs CRUD
   // ==========================
   submit_lyrics(): any {
-    const body = { ...this.lyrics_form.value, index: this.lyrics_form.value.serial_no };
+    if (this.isReadingAddAudio) {
+      return Swal.fire({ title: 'Please wait', text: 'Audio file is still loading...', icon: 'info' });
+    }
+    const body = {
+      ...this.lyrics_form.value,
+      index: this.lyrics_form.value.serial_no,
+      audio_url: this.addAudioBase64 || '',
+    };
     if (!body.name) return Swal.fire({ title: 'Please Enter Song Name', icon: 'info' });
     if (!body.serial_no) return Swal.fire({ title: 'Please Enter Song No.', icon: 'info' });
     if (!body.song) return Swal.fire({ title: 'Please Enter Lyrics', icon: 'info' });
@@ -166,6 +245,7 @@ totalPages():number {
       if (res.status === 'success') {
         Swal.fire({ title: 'Submitted Successfully', icon: 'success' });
         this.lyrics_form.reset();
+        this.clearAddAudio();
         this.get_song_no();
         this.get_songs();
       } else Swal.fire({ title: res.message, icon: 'error' });
@@ -179,10 +259,27 @@ totalPages():number {
     });
   }
 
-  edit_song(item: any) { this.lyrics_form_edit.patchValue(item); }
+  edit_song(item: any) {
+    this.editAudioBase64 = '';
+    this.editAudioName = '';
+    this.isReadingEditAudio = false;
+    this.existingAudioUrl = item.audio_url || '';
+    if (this.editAudioInput?.nativeElement) this.editAudioInput.nativeElement.value = '';
+    this.lyrics_form_edit.patchValue({
+      ...item,
+      audio_url: this.existingAudioUrl,
+    });
+  }
 
   update_song(): any {
-    const body = { ...this.lyrics_form_edit.value, index: this.lyrics_form_edit.value.serial_no };
+    if (this.isReadingEditAudio) {
+      return Swal.fire({ title: 'Please wait', text: 'Audio file is still loading...', icon: 'info' });
+    }
+    const body = {
+      ...this.lyrics_form_edit.value,
+      index: this.lyrics_form_edit.value.serial_no,
+      audio_url: this.editAudioBase64 ? this.editAudioBase64 : this.existingAudioUrl || '',
+    };
     if (!body.name) return Swal.fire({ title: 'Please Enter Song Name', icon: 'info' });
     if (!body.serial_no) return Swal.fire({ title: 'Please Enter Song No.', icon: 'info' });
     if (!body.song) return Swal.fire({ title: 'Please Enter Lyrics', icon: 'info' });
@@ -191,6 +288,8 @@ totalPages():number {
       if (res.status === 'success') {
         Swal.fire({ title: 'Submitted Successfully', icon: 'success' });
         this.lyrics_form_edit.reset();
+        this.existingAudioUrl = '';
+        this.clearEditAudioSelection();
         this.get_songs();
         (<HTMLElement>document.getElementById('close_edit_song')).click();
       } else Swal.fire({ title: res.message, icon: 'error' });
@@ -201,8 +300,8 @@ totalPages():number {
     const body = { token: this.token };
     this._auth.get_songs(body).subscribe((res: any) => {
       if (res.status === 'success') {
-        this.song_list = res.data;
-        this.updatePagedSongs();
+        this.song_list = res.data || [];
+        this.updatePaginatedSongs();
       }
     });
   }
